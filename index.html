@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InSpec AI - Deepfake Detection</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="grid-bg"></div>
+
+    <canvas id="thumbCanvas" style="display:none"></canvas>
+
+    <div class="wrap">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo-row">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <h1>InSpec <span class="hi">AI</span></h1>
+            </div>
+            <p class="tagline" id="tagline"><span class="cursor"></span></p>
+        </header>
+
+        <!-- UPLOAD CARD -->
+        <div class="card">
+            <input type="file" id="fileInput" accept="video/*,image/*" hidden>
+
+            <!-- Upload zone -->
+            <div class="upload-zone" id="uploadZone">
+
+                <!-- Empty state -->
+                <div class="upload-empty" id="uploadEmpty">
+                    <div class="icon-ring">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <h3>Drop your media here</h3>
+                    <p>or <span class="link">browse files</span></p>
+                    <div class="formats">
+                        <span class="fmt-pill">MP4</span>
+                        <span class="fmt-pill">AVI</span>
+                        <span class="fmt-pill">MOV</span>
+                        <span class="fmt-pill">JPG</span>
+                        <span class="fmt-pill">PNG</span>
+                        <span class="fmt-pill">WEBP</span>
+                    </div>
+                </div>
+
+                <!-- File preview state -->
+                <div class="file-preview" id="filePreview">
+                    <div class="thumb-panel" id="thumbPanel">
+                        <img class="thumb-img" id="thumbImg" alt="Preview">
+                        <div class="thumb-placeholder" id="thumbPlaceholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2" />
+                                <path d="M8 21h8M12 17v4" />
+                            </svg>
+                            <span>PROCESSING</span>
+                        </div>
+                        <span class="type-badge" id="typeBadge">MP4</span>
+                    </div>
+
+                    <div class="info-panel">
+                        <div class="info-top">
+                            <div class="filename-text" id="filenameText">video.mp4</div>
+                            <div class="file-meta">
+                                <span id="fileSize">—</span>
+                                <span id="fileType">—</span>
+                            </div>
+                        </div>
+                        <div class="info-bottom">
+                            <div class="ready-badge">
+                                <div class="ready-dot"></div>
+                                <span>Ready</span>
+                            </div>
+                            <button class="remove-btn" id="removeBtn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Analyze HUD (inside card while loading) -->
+            <div class="hud-overlay" id="hud">
+                <div class="hud-ring">
+                    <svg viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="44" stroke="rgba(79,142,247,0.12)" stroke-width="1.5" />
+                        <circle cx="50" cy="50" r="44" stroke="var(--accent)" stroke-width="1.5"
+                            stroke-dasharray="80 196" stroke-linecap="round" />
+                        <circle cx="50" cy="50" r="36" stroke="rgba(139,92,246,0.2)" stroke-width="1" />
+                    </svg>
+                    <div class="hud-core">
+                        <div class="core-dot"></div>
+                    </div>
+                    <div class="corner-marks">
+                        <span class="tl"></span>
+                        <span class="tr"></span>
+                        <span class="bl"></span>
+                        <span class="br"></span>
+                    </div>
+                </div>
+                <div class="log-list">
+                    <div class="log-entry" id="l1">
+                        <div class="check"></div><span>Initializing CViT Engine</span>
+                    </div>
+                    <div class="log-entry" id="l2">
+                        <div class="check"></div><span>Extracting media frames</span>
+                    </div>
+                    <div class="log-entry" id="l3">
+                        <div class="check"></div><span>Running forward pass</span>
+                    </div>
+                    <div class="log-entry" id="l4">
+                        <div class="check"></div><span>Calculating confidence</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <button class="analyze-btn" id="analyzeBtn" disabled style="margin-top: 1.25rem;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span id="btnLabel">Analyze Media</span>
+                <div class="spinner" id="spinner"></div>
+            </button>
+        </div>
+
+        <!-- RESULTS CARD -->
+        <div class="card" id="resultCard" style="display:none">
+            <div class="result-card visible" id="resultInner">
+                <div class="result-label">Verification Complete</div>
+                <div class="result-body">
+                    <div class="verdict-block" id="verdictBlock">
+                        <div class="verdict-icon">
+                            <svg id="verdictIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        </div>
+                        <div class="verdict-name" id="verdictName">REAL</div>
+                        <div class="verdict-sub" id="verdictSub">Authentic media</div>
+                    </div>
+                    <div class="conf-block" id="confBlock">
+                        <div class="conf-top">
+                            <div class="conf-num" id="confNum">—</div>
+                            <div class="conf-label">CONFIDENCE</div>
+                        </div>
+                        <div>
+                            <div class="conf-bar-wrap">
+                                <div class="conf-bar" id="confBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown -->
+                <div class="breakdown" id="breakdown">
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Face region</span>
+                        <div class="breakdown-track">
+                            <div class="breakdown-fill" id="bf1" style="background:var(--accent)"></div>
+                        </div>
+                        <span class="breakdown-val" id="bv1">—</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Texture</span>
+                        <div class="breakdown-track">
+                            <div class="breakdown-fill" id="bf2" style="background:var(--accent)"></div>
+                        </div>
+                        <span class="breakdown-val" id="bv2">—</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="breakdown-label">Temporal</span>
+                        <div class="breakdown-track">
+                            <div class="breakdown-fill" id="bf3" style="background:var(--accent)"></div>
+                        </div>
+                        <span class="breakdown-val" id="bv3">—</span>
+                    </div>
+                </div>
+
+                <div class="try-again">
+                    <button class="try-btn" id="tryAgain">Analyze another file</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>InSpec AI · Neural Authentication Engine · v2.1</footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
